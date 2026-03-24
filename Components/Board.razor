@@ -1,0 +1,132 @@
+@using System.Drawing          
+@using ConnectFour             
+@inject GameState State        // Injects the game state service into this component
+
+<!-- Navigation row with clickable arrows to choose a column -->
+<nav>
+    @for (byte i = 0; i < 7; i++)   // Loop through 7 columns
+    {
+        var col = i;
+        <!-- Clicking calls PlayPiece method for selected column -->
+        <span title="Click to play a piece" @onclick="() => PlayPiece(col)">🔽</span>
+    }
+</nav>
+
+<!-- Game status area -->
+<article>
+    <!-- Displays winner message and reset button -->
+    @winnerMessage 
+    <button style="@ResetStyle" @onclick="ResetGame">Reset the game</button>
+
+    <br />
+
+    <!-- Displays error messages (e.g., column full) -->
+    <span class="alert-danger">@errorMessage</span>
+
+    <!-- Displays current player's turn -->
+    <span class="alert-info">@CurrentTurn</span>
+</article>
+
+<!-- Main container with dynamic CSS variables for colors -->
+<div style="--board-bg: @ColorTranslator.ToHtml(BoardColor); 
+            --player1: @ColorTranslator.ToHtml(Player1Color); 
+            --player2: @ColorTranslator.ToHtml(Player2Color);">
+
+    <!-- Board grid (42 positions: 7 columns x 6 rows) -->
+    <div class="board">
+        @for (var i = 0; i < 42; i++)
+        {
+            <span class="container">
+                <span></span>
+            </span>
+        }
+    </div>
+
+    <!-- Game pieces (positioned using CSS classes) -->
+    @for (var i = 0; i < 42; i++)
+    {
+        <span class="@pieces[i]"></span>
+    }
+</div>
+
+@code {
+    // PARAMETERS: allow parent component (Home) to pass colors dynamically
+
+    [Parameter]
+    public Color BoardColor { get; set; } = ColorTranslator.FromHtml("yellow");
+
+    [Parameter]
+    public Color Player1Color { get; set; } = ColorTranslator.FromHtml("red");
+
+    [Parameter]
+    public Color Player2Color { get; set; } = ColorTranslator.FromHtml("blue");
+
+
+    // Array storing CSS classes for each game piece (42 positions)
+    private string[] pieces = new string[42];
+
+    // Stores winner message
+    private string winnerMessage = string.Empty;
+
+    // Stores error messages (e.g., invalid move)
+    private string errorMessage = string.Empty;
+
+
+    // Displays current player's turn if game is still active
+    private string CurrentTurn => winnerMessage == string.Empty 
+        ? $"Player {State.PlayerTurn}'s Turn" 
+        : "";
+
+    // Controls visibility of reset button (only visible after game ends)
+    private string ResetStyle => winnerMessage == string.Empty 
+        ? "display: none;" 
+        : "";
+
+
+    // Handles placing a piece in a selected column
+    private void PlayPiece(byte col)
+    {
+        errorMessage = string.Empty; // Clear previous error
+
+        try
+        {
+            var player = State.PlayerTurn;        // Current player (1 or 2)
+            var turn = State.CurrentTurn;         // Current turn index
+            var landingRow = State.PlayPiece(col); // Get row where piece lands
+
+            // Assign CSS classes for player, column, and drop animation
+            pieces[turn] = $"player{player} col{col} drop{landingRow}";
+        }
+        catch (ArgumentException ex)
+        {
+            // Capture errors like "column full"
+            errorMessage = ex.Message;
+        }
+
+        // Check if there is a winner or tie
+        winnerMessage = State.CheckForWin() switch
+        {
+            GameState.WinState.Player1_Wins => "Player 1 Wins!",
+            GameState.WinState.Player2_Wins => "Player 2 Wins!",
+            GameState.WinState.Tie => "It's a tie!",
+            _ => ""
+        };
+    }
+
+
+    // Resets the game state and UI
+    void ResetGame()
+    {
+        State.ResetBoard();           // Reset logic
+        winnerMessage = string.Empty; // Clear winner message
+        errorMessage = string.Empty;  // Clear errors
+        pieces = new string[42];      // Reset board visuals
+    }
+
+
+    // Runs when component is first initialized
+    protected override void OnInitialized()
+    {
+        State.ResetBoard(); // Start with a clean board
+    }
+}

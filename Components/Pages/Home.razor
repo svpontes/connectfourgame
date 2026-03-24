@@ -1,0 +1,103 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using System.Drawing
+
+<PageTitle>Connect Four</PageTitle>
+
+<h3>Customize your game</h3>
+
+<div class="row mb-4">
+
+    <!-- Board selector: allows choosing any available color -->
+    <div class="col-md-4">
+        <label class="form-label">Board</label>
+        <select class="form-select" @bind="boardColorHex">
+            @foreach (var color in colorOptions)
+            {
+                <option value="@color.Value">@color.Name</option>
+            }
+        </select>
+    </div>
+
+    <!-- Player 1 selector: excludes the board color -->
+    <div class="col-md-4">
+        <label class="form-label">Player 1</label>
+        <select class="form-select" @bind="player1ColorHex">
+            @foreach (var color in colorOptions.Where(c => c.Value != boardColorHex))
+            {
+                <option value="@color.Value">@color.Name</option>
+            }
+        </select>
+    </div>
+
+    <!-- Player 2 selector: excludes the board color -->
+    <div class="col-md-4">
+        <label class="form-label">Player 2</label>
+        <select class="form-select" @bind="player2ColorHex">
+            @foreach (var color in colorOptions.Where(c => c.Value != boardColorHex))
+            {
+                <option value="@color.Value">@color.Name</option>
+            }
+        </select>
+    </div>
+
+</div>
+
+@if (player1ColorHex == player2ColorHex)
+{
+    <!-- Prevent players from using the same color -->
+    <div class="alert alert-warning">
+        Player 1 and Player 2 cannot use the same color.
+    </div>
+}
+else
+{
+    <!-- Pass selected colors to the Board component -->
+    <Board BoardColor="@ColorTranslator.FromHtml(boardColorHex)"
+           Player1Color="@ColorTranslator.FromHtml(player1ColorHex)"
+           Player2Color="@ColorTranslator.FromHtml(player2ColorHex)" />
+}
+
+@code {
+    // Stores selected colors in HEX format
+    private string boardColorHex = "#ffff00";
+    private string player1ColorHex = "#ff0000";
+    private string player2ColorHex = "#0000ff";
+
+    // List of available colors for selection
+    private List<ColorOption> colorOptions = new()
+    {
+        new("Yellow", "#ffff00"),
+        new("Black", "#000000"),
+        new("Orange", "#ff8800"),
+        new("Cyan", "#00ffff"),
+        new("Red", "#ff0000"),
+        new("Green", "#00ff00"),
+        new("Blue", "#0000ff"),
+        new("Purple", "#800080"),
+        new("Pink", "#ff69b4")
+    };
+
+    // Ensures colors remain unique between board and players
+    protected override void OnParametersSet()
+    {
+        // Ensure Player 1 is not the same as the Board color
+        if (player1ColorHex == boardColorHex)
+        {
+            player1ColorHex = colorOptions
+                .First(c => c.Value != boardColorHex)
+                .Value;
+        }
+
+        // Ensure Player 2 is not the same as Board or Player 1
+        if (player2ColorHex == boardColorHex || player2ColorHex == player1ColorHex)
+        {
+            player2ColorHex = colorOptions
+                .First(c => c.Value != boardColorHex && c.Value != player1ColorHex)
+                .Value;
+        }
+    }
+
+    // Helper record for color name and value
+    private record ColorOption(string Name, string Value);
+}
