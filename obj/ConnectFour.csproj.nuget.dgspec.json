@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\CSE325\\week4\\connectfour\\ConnectFour.csproj": {}
+    "D:\\CSE325\\week4\\ConnectFour\\ConnectFour.csproj": {}
   },
   "projects": {
-    "D:\\CSE325\\week4\\connectfour\\ConnectFour.csproj": {
+    "D:\\CSE325\\week4\\ConnectFour\\ConnectFour.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\CSE325\\week4\\connectfour\\ConnectFour.csproj",
+        "projectUniqueName": "D:\\CSE325\\week4\\ConnectFour\\ConnectFour.csproj",
         "projectName": "ConnectFour",
-        "projectPath": "D:\\CSE325\\week4\\connectfour\\ConnectFour.csproj",
+        "projectPath": "D:\\CSE325\\week4\\ConnectFour\\ConnectFour.csproj",
         "packagesPath": "C:\\Users\\berranteiro\\.nuget\\packages\\",
-        "outputPath": "D:\\CSE325\\week4\\connectfour\\obj\\",
+        "outputPath": "D:\\CSE325\\week4\\ConnectFour\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

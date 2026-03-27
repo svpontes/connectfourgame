@@ -84,3 +84,4 @@ D:\CSE325\week4\connectfour\obj\Debug\net10.0\refint\ConnectFour.dll
 D:\CSE325\week4\connectfour\obj\Debug\net10.0\ConnectFour.pdb
 D:\CSE325\week4\connectfour\obj\Debug\net10.0\ConnectFour.genruntimeconfig.cache
 D:\CSE325\week4\connectfour\obj\Debug\net10.0\ref\ConnectFour.dll
+D:\CSE325\week4\ConnectFour\obj\Debug\net10.0\ConnectFour.sourcelink.json
